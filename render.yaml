@@ -1,0 +1,37 @@
+# Render Blueprint for BizAssist AI.
+# Deploy: Render dashboard -> New -> Blueprint -> connect the GitHub repo.
+# Full step-by-step (including the Neon Postgres database) is in
+# docs/DEPLOYMENT.md. Secrets are marked `sync: false` so Render prompts
+# for them in the dashboard instead of storing them in git.
+services:
+  - type: web
+    name: bizassist-ai
+    runtime: node
+    plan: free
+    region: singapore # closest Render region to India
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Demo businesses are OFF in production unless deliberately enabled
+      # for a public demo. They are labelled demo and read-only.
+      - key: SEED_DEMO
+        value: "false"
+      # Neon Postgres connection string (pooled, with ?sslmode=require).
+      # Without this the app falls back to a local SQLite file that is
+      # wiped on every restart/redeploy — do not skip it.
+      - key: DATABASE_URL
+        sync: false
+      # Public URL of this service, e.g. https://bizassist-ai.onrender.com
+      # Set after the first deploy, then redeploy.
+      - key: APP_URL
+        sync: false
+      # Optional support email shown in the footer. Leave unset to omit.
+      - key: SUPPORT_EMAIL
+        sync: false
