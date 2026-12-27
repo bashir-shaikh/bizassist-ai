@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BizAssist AI — Your business. Your AI employee.</title>
+<meta name="description" content="A universal multi-tenant AI customer-support platform for local businesses: grounded answers, leads, bookings, tickets and human handoff.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%236d28d9'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>B</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark">B</span> BizAssist <span class="brand-ai">AI</span></a>
+  <nav class="topnav">
+    <a href="#demo">Live demo</a>
+    <a href="#features">Features</a>
+    <a href="#owner" id="nav-owner">Owner dashboard</a>
+  </nav>
+  <div class="top-actions" id="auth-actions"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">AI employee for local businesses</p>
+      <h1>Your business. Your AI employee. Your customers. Always connected.</h1>
+      <p class="lede">One platform for gyms, restaurants, coaching classes, clinics, salons, shops and more.
+      Each business gets its own assistant that answers only from its own knowledge — in English and Hinglish —
+      captures leads, takes bookings, raises tickets and hands over to a human when needed.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#demo">Try the live demo</a>
+        <a class="btn ghost" href="#owner">Create your business</a>
+      </div>
+      <ul class="hero-points">
+        <li>✓ Grounded answers with sources — never invented prices</li>
+        <li>✓ Knowledge Score so owners add complete details</li>
+        <li>✓ Learns from unanswered questions</li>
+      </ul>
+    </div>
+
+    <section class="demo-card" id="demo" aria-label="Live demo chat">
+      <div class="demo-head">
+        <div>
+          <h2>Live demo</h2>
+          <p class="muted small">Labelled demo businesses. Ask both the same question — each answers only from its own data.</p>
+        </div>
+        <span class="badge demo-badge">DEMO</span>
+      </div>
+      <div class="biz-switch" id="demo-switch" role="tablist" aria-label="Demo businesses"></div>
+      <div id="demo-chat"></div>
+    </section>
+  </section>
+
+  <section class="features" id="features">
+    <h2>Built like a product, not a chatbot demo</h2>
+    <div class="feature-grid">
+      <article><h3>🧠 Complete business knowledge</h3><p>Guided setup, an 18-question bank per business type, document import and a Knowledge Score with a missing-item checklist. Assistants go live only when essentials are complete.</p></article>
+      <article><h3>🔒 Tenant isolation</h3><p>Every business has its own assistant, knowledge, conversations, leads and analytics — enforced server-side on every query.</p></article>
+      <article><h3>💬 Grounded chat</h3><p>Answers come only from the business's own data with the source shown. Unknown questions go to the owner, who teaches the answer once.</p></article>
+      <article><h3>📈 Revenue actions</h3><p>Lead capture with follow-ups, bookings, complaint tickets and human handoff — each with a reference ID in the owner dashboard.</p></article>
+      <article><h3>🧩 Website widget</h3><p>A customisable chat widget with a copy-paste embed snippet for any business website.</p></article>
+      <article><h3>📊 Measured quality</h3><p>A built-in evaluation runs real questions through the answering logic and reports grounded, honesty, isolation and conversation rates.</p></article>
+    </div>
+    <p class="muted center">Coming soon: WhatsApp, Instagram and voice channels on the same business knowledge. Payments are not part of this release.</p>
+  </section>
+
+  <section class="owner-section" id="owner">
+    <div id="owner-root"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>BizAssist AI</strong> — built by Bashir Shaikh. Demo businesses and demo data are labelled as demo.</p>
+  <p class="muted small" id="footer-meta"></p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>

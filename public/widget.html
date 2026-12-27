@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business chat assistant</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff;color:#0f172a;display:flex;flex-direction:column;height:100vh}
+  header{padding:14px 16px;color:#fff;background:#6d28d9}
+  header b{display:block;font-size:16px} header span{font-size:12px;opacity:.9}
+  #box{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f8fafc}
+  .msg{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:14px}
+  .customer{align-self:flex-end;background:#6d28d9;color:#fff;border-bottom-right-radius:4px}
+  .assistant,.human,.system{align-self:flex-start;background:#e2e8f0;border-bottom-left-radius:4px}
+  .source{display:block;margin-top:4px;font-size:11px;color:#475569}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;background:#f8fafc}
+  .chip{border:1px solid #6d28d9;color:#6d28d9;background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font-weight:600;font-size:12px}
+  .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px;background:#f8fafc}
+  .actions button{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 2px;cursor:pointer;font-weight:700;font-size:11px}
+  form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #e2e8f0;background:#fff}
+  input{flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:10px 14px;font:inherit}
+  .send{width:42px;height:42px;border-radius:50%;border:0;background:#6d28d9;color:#fff;cursor:pointer;flex:none}
+  .inline-form{display:grid;gap:8px;padding:12px;background:#fff;border-top:1px solid #e2e8f0}
+  .inline-form input,.inline-form textarea{border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+  .inline-form button{background:#6d28d9;color:#fff;border:0;border-radius:999px;padding:10px;font-weight:800;cursor:pointer}
+  footer{font-size:11px;color:#64748b;text-align:center;padding:6px;background:#fff}
+</style>
+</head>
+<body>
+<header id="head"><b>Chat assistant</b><span>Loading…</span></header>
+<div id="box" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<div class="actions">
+  <button type="button" data-action="lead">👥 Interested</button>
+  <button type="button" data-action="booking">📅 Book</button>
+  <button type="button" data-action="complaint">🎫 Complaint</button>
+  <button type="button" data-action="handoff">🙋 Human</button>
+</div>
+<div id="slot"></div>
+<form id="chat-form"><input name="message" autocomplete="off" placeholder="Type your question…" aria-label="Chat message"><button class="send" type="submit" aria-label="Send">➤</button></form>
+<footer>Powered by BizAssist AI</footer>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var publicId = params.get('business') || '';
+  var box = document.getElementById('box');
+  var slot = document.getElementById('slot');
+  var business = null;
+  var vidKey = 'bizassist-visitor-' + publicId;
+  var vid = localStorage.getItem(vidKey);
+  if (!vid) { vid = 'visitor-' + Math.random().toString(36).slice(2, 12); localStorage.setItem(vidKey, vid); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function add(sender, body, source) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + sender;
+    div.innerHTML = esc(body) + (source ? '<span class="source">Source: ' + esc(source) + '</span>' : '');
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
+  }
+  function api(path, options) {
+    options = options || {};
+    return fetch(path, { headers: { 'Content-Type': 'application/json' }, method: options.method || 'GET',
+      body: options.body ? JSON.stringify(options.body) : undefined })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Something went wrong.'); return d; }); });
+  }
+  function showForm(kind) {
+    var titles = { lead: "I'm interested", booking: 'Book now', complaint: 'Raise a complaint', handoff: 'Talk to a human' };
+    slot.innerHTML = '<form class="inline-form"><strong>' + titles[kind] + '</strong>'
+      + '<input name="name" placeholder="Your name" required>'
+      + '<input name="phone" placeholder="Phone / WhatsApp number" required>'
+      + (kind === 'lead' ? '<input name="interest" placeholder="What are you interested in?">' : '')
+      + (kind === 'booking' ? '<input name="service" placeholder="Service"><input name="preferredTime" placeholder="Preferred date & time">' : '')
+      + (kind === 'complaint' || kind === 'handoff' ? '<textarea name="details" rows="3" placeholder="Please describe…"></textarea>' : '')
+      + '<button type="submit">Submit</button></form>';
+    slot.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = {}; new FormData(e.target).forEach(function (v, k) { fd[k] = v; });
+      fd.visitorId = vid;
+      api('/api/public/businesses/' + encodeURIComponent(publicId) + '/actions/' + kind, { method: 'POST', body: fd })
+        .then(function (res) { slot.innerHTML = ''; add('system', 'Done. Your reference is ' + res.reference + '. Our team will follow up soon.'); })
+        .catch(function (err) { add('system', err.message); });
+    });
+  }
+  function send(message) {
+    if (!message.trim()) return;
+    add('customer', message); slot.innerHTML = '';
+    api('/api/public/businesses/' + encodeURIComponent(publicId) + '/chat', { method: 'POST', body: { message: message, visitorId: vid } })
+      .then(function (res) { add('assistant', res.answer, res.source); if (res.action) showForm(res.action); })
+      .catch(function (err) { add('system', err.message); });
+  }
+  document.getElementById('chat-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = e.target.querySelector('input');
+    var value = input.value; input.value = ''; send(value);
+  });
+  document.querySelectorAll('[data-action]').forEach(function (btn) {
+    btn.addEventListener('click', function () { showForm(btn.getAttribute('data-action')); });
+  });
+  api('/api/public/businesses/' + encodeURIComponent(publicId))
+    .then(function (data) {
+      business = data.business;
+      var colour = (business.widget && business.widget.colour) || '#6d28d9';
+      document.getElementById('head').style.background = colour;
+      document.querySelector('.send').style.background = colour;
+      document.getElementById('head').innerHTML = '<b>' + esc((business.widget && business.widget.name) || business.name) + '</b>'
+        + '<span>' + esc(business.name) + (business.isDemo ? ' · Demo business' : '') + ' · answers from business knowledge only</span>';
+      var chips = business.type === 'restaurant'
+        ? ['Wi-Fi hai kya?', 'Menu prices kya hai?', 'Timing kya hai?']
+        : business.type === 'gym'
+          ? ['Membership kitna hai?', 'Timing kya hai?', 'Free trial hai?']
+          : ['Prices kya hai?', 'Timing kya hai?', 'Location kahan hai?'];
+      document.getElementById('chips').innerHTML = chips.map(function (c) {
+        return '<button type="button" class="chip">' + esc(c) + '</button>';
+      }).join('');
+      document.querySelectorAll('.chip').forEach(function (chip) {
+        chip.addEventListener('click', function () { send(chip.textContent); });
+      });
+      add('assistant', (business.widget && business.widget.greeting) || ('Hello! I\'m the AI assistant for ' + business.name + '. How can I help you today?'));
+    })
+    .catch(function (err) {
+      document.getElementById('head').innerHTML = '<b>Chat unavailable</b><span>' + esc(err.message) + '</span>';
+    });
+})();
+</script>
+</body>
+</html>
