@@ -79,3 +79,16 @@ test('production config: demo off by default, no placeholder support email', () 
   const dev = loadConfig({ env: 'development' });
   if (!process.env.SEED_DEMO) assert.equal(dev.seedDemo, true);
 });
+
+test('taught fees answer is not contradicted by a template service price', () => {
+  const res = answerQuestion({
+    business,
+    services: [{ name: 'Class 10 Maths + Science (monthly)', price: 2499, description: 'Board-focused batches with weekly tests.' }],
+    knowledge: [{ title: 'Fees', body: 'Fees are ₹2,000 per month for Class 9 and Class 10 Maths and Science. Admission fee is ₹500.', keywords: 'fees price kitna monthly', source: 'Teach your assistant' }],
+    message: 'Fees kitni hai?',
+  });
+  assert.equal(res.kind, 'grounded');
+  assert.match(res.answer, /₹2,000/);
+  assert.doesNotMatch(res.answer, /2,499/);
+  assert.doesNotMatch(res.answer, /Most customers choose/);
+});
