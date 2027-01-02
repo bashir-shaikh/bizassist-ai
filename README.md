@@ -9,9 +9,16 @@ own AI assistant, teaches it complete business details, and customers chat
 with it on the business website to get accurate answers, book appointments
 or trials, and reach a human when needed.
 
-> Status: production codebase built and locally verified. Public deployment
-> is pending, so there is no live link yet. Demo businesses and demo data
-> are clearly labelled as demo wherever they appear.
+**Live demo:** https://bizassist-ai-9tg5.onrender.com
+(free hosting — the first visit after a quiet period can take a minute or
+two to wake up)
+
+> Status: live in production on Render with Neon Postgres. The full owner
+> journey — register, create a business, teach answers, customer chat,
+> booking, dashboard, human takeover — has been verified on the live
+> site, and the built-in quality evaluation passes 46/46 on its demo
+> test set. Demo businesses and demo data are clearly labelled as demo
+> wherever they appear.
 
 ## Why this is more than a chatbot
 
