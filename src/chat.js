@@ -239,8 +239,12 @@ function specificMatch(queryTokens, entry) {
   return specific.some((t) => matchesToken(set, t));
 }
 
-function recommend(business, services, queryTokens) {
+function recommend(business, services, queryTokens, entry) {
   if (!services.length) return '';
+  // Only recommend alongside a service-derived answer. Appending a template
+  // service price to an owner-taught answer can contradict the taught price
+  // (e.g. taught fees ₹2,000/month plus a template plan at ₹2,499).
+  if (!entry || entry.source !== 'Services & prices') return '';
   const wantsPrice = queryTokens.some((t) => ['price', 'fees', 'plan', 'membership', 'menu', 'cheap', 'best'].includes(t));
   if (!wantsPrice) return '';
   const priced = services.filter((s) => Number(s.price) > 0);
@@ -307,7 +311,7 @@ function answerQuestion({ business, services = [], knowledge = [], message }) {
   if (best && best.score >= threshold && best.matched >= 1) {
     return {
       kind: 'grounded', queued: false,
-      answer: greetingPrefix + best.entry.body + recommend(business, services, queryTokens),
+      answer: greetingPrefix + best.entry.body + recommend(business, services, queryTokens, best.entry),
       source: best.entry.source || best.entry.title,
       matchedTitle: best.entry.title,
     };
